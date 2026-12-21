@@ -82,6 +82,9 @@ export function useStock() {
             it.qty = c.dayStart;
             it.start = iso(today());
           }
+          // 100 % = la quantité achetée ; on garde l'ancienne si on n'a changé que le mode ou les réglages
+          it.full = old && Math.abs(+f.qty * U[f.qu].f - old.qty) <= U[f.qu].f * 0.001 + 1e-9 && old.base === it.base
+            ? (old.full || old.qty) : it.qty;
           prune(it);
           return {
             ...s,
@@ -113,6 +116,8 @@ export function useStock() {
             it.spent = (it.spent || 0) + paid;
           }
           it.qty = (mode === 'restock' ? c.now + v : v) + c.todayUsed;
+          if (mode === 'restock') it.full = c.now + v; // nouvel achat : c'est le nouveau 100 %
+          else it.full = Math.max(it.full || 0, v); // correction : on garde la référence
           it.start = iso(today());
           prune(it);
         }),

@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "source": "functions",
+    "predeploy": ["cp \"$PROJECT_DIR/src/lib/stock.js\" \"$RESOURCE_DIR/stock.js\""],
+    "ignore": ["node_modules", ".git", "*.log"]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

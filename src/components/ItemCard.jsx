@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { U, eur, fmtDate, inUnit, isManual, parse, show, unitsFor } from '../lib/stock.js';
+import { LOW, U, eur, fmtDate, inUnit, isManual, level, parse, show, unitsFor } from '../lib/stock.js';
 import { EatDialog } from './Dialogs.jsx';
 import ModeSwitch, { MODE_HELP } from './ModeSwitch.jsx';
 
@@ -27,7 +27,8 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
     return () => clearTimeout(t);
   }, [sure]);
 
-  const pct = it.qty ? Math.min(100, (c.now / it.qty) * 100) : 0;
+  const lv = level(it, c);
+  const pct = lv * 100;
   const status = c.now <= 0 ? 'out' : c.daysLeft < n ? 'low' : 'ok';
   const daysTxt = c.now <= 0
     ? ['0', 'épuisé']
@@ -53,7 +54,7 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
           <span><b>{show(c.now, b)}</b>reste</span>
           <span className={`days ${status}`}><b>{daysTxt[0]}</b>{daysTxt[1]}</span>
         </span>
-        <span className="bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+        <span className={`bar${lv < LOW ? ' low' : ''}`} aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
       </button>
 
       <div className="tin">

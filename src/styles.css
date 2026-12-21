@@ -166,6 +166,20 @@ main > .meta { margin-bottom: 8px; }
 /* ===== Calculateur ===== */
 .calc { background: var(--card); border: 3px solid var(--blue); border-radius: 18px; padding: 14px; display: grid; gap: 12px; margin-top: 24px; }
 .calc h2 { font-size: 21px; }
+.reminder { background: var(--card); border: 3px solid var(--purple); border-radius: 18px; padding: 14px; display: grid; gap: 10px; margin-top: 24px; }
+.reminder h2 { font-size: 21px; }
+.reminder .last { font-weight: 600; font-size: 15px; }
+.shop { background: var(--card); border: 3px solid var(--red); border-radius: 18px; padding: 14px; margin: 14px 0 4px; scroll-margin-top: 12px; }
+.shop h2 { font-size: 21px; display: flex; align-items: center; gap: 8px; }
+.shop h2 small { font-size: 15px; opacity: .65; }
+.shop ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.shop li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.shop li:first-child { border-top: 0; }
+.shop .nm { font-weight: 600; }
+.shop .lv { color: var(--lowink); font-weight: 600; white-space: nowrap; }
+.shop .lv small { color: var(--soft); font-weight: 400; }
+.shop li.out .lv { color: var(--red); }
+.bar.low i { background: var(--red); }
 .backup { background: var(--card); border: 3px solid var(--green); border-radius: 18px; padding: 14px; display: grid; gap: 10px; margin-top: 24px; }
 .backup h2 { font-size: 21px; }
 .backup .last { font-weight: 600; font-size: 15px; }

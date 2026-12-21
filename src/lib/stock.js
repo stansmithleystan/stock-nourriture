@@ -64,3 +64,22 @@ export const STEP = { g: 10, kg: 0.05, ml: 10, L: 0.05, 'pièce(s)': 1 };
 export const snap = (v, u) => +(Math.round(v / STEP[u]) * STEP[u]).toFixed(3);
 export const fmtIn = (v, u) =>
   `${v.toLocaleString('fr-FR', { maximumFractionDigits: u === 'kg' || u === 'L' ? 2 : 0 })} ${u === 'pièce(s)' ? (v > 1 ? 'pièces' : 'pièce') : u}`;
+
+// ===== Niveau du stock et liste de courses =====
+// Référence 100 % : la quantité du dernier achat (« full »), sinon la quantité de départ.
+export const LOW = 0.2; // en dessous de 20 %, le produit part dans la liste de courses
+export const level = (it, c = calc(it, 0)) => {
+  const ref = it.full || it.qty;
+  return ref > 0 ? Math.min(1, c.now / ref) : 0;
+};
+
+// Produits à racheter, du plus urgent au moins urgent.
+// Ce fichier est aussi utilisé par le serveur (functions/) pour la notification du matin.
+export function shoppingList(items) {
+  return items
+    .map((it) => { const c = calc(it, 0); return { it, c, lv: level(it, c) }; })
+    .filter((x) => x.lv < LOW)
+    .sort((a, b) => a.lv - b.lv);
+}
+
+export const levelTxt = (lv) => (lv <= 0 ? 'épuisé' : `reste ${Math.max(1, Math.round(lv * 100))} %`);

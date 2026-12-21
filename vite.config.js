@@ -5,4 +5,5 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/stock-nourriture/' : '/',
   plugins: [react()],
+  build: { chunkSizeWarningLimit: 700 }, // Firebase est chargé à part, seulement pour les rappels
 }));

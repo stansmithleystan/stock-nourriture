@@ -33,6 +33,10 @@ combien de jours ça va durer et quand il faudra racheter.
   - les prix : au kilo, par jour, sur la période, valeur restante, total dépensé, à prévoir pour racheter ;
   - la consommation habituelle à modifier ;
   - « J'en ai racheté », « Corriger le stock », « Modifier », « Supprimer ».
+- **Une liste « À racheter »** en haut de la liste : les produits sous 20 % de la quantité achetée, ou épuisés.
+- **Un rappel des courses chaque jour à 9 h** (heure de Paris) par notification, avec cette liste.
+  Pas de notification les jours où rien ne manque. Sur iPhone, il faut iOS 16.4 ou plus et l'appli ajoutée
+  à l'écran d'accueil. Voir « Rappel des courses (Firebase) » plus bas.
 - **Une sauvegarde dans un fichier**, pour ne rien perdre si le téléphone casse :
   « Enregistrer une copie » crée un fichier `mon-stock-AAAA-MM-JJ.json` (sur iPhone, la feuille de partage
   permet de le ranger dans iCloud Drive ou de se l'envoyer par e-mail) ; « Restaurer une copie » le recharge
@@ -64,6 +68,39 @@ npm run build   # version de production dans dist/
 | [src/components/Dialogs.jsx](src/components/Dialogs.jsx) | Fenêtres : ajouter / modifier, racheter, « J'ai consommé » |
 | [src/components/Header.jsx](src/components/Header.jsx) | En-tête, période et résumé |
 | [src/styles.css](src/styles.css) | Styles (mobile d'abord) |
+
+## Rappel des courses (Firebase)
+
+Le rappel utilise Firebase : connexion anonyme, Firestore pour garder une copie du stock des appareils
+qui ont activé le rappel, Cloud Messaging pour la notification, et deux Cloud Functions
+([functions/index.js](functions/index.js)) :
+
+- `rappelCourses` : tous les jours à 9 h (Europe/Paris), envoie la liste des produits sous 20 % ;
+- `essaiRappel` : le bouton « M'envoyer un essai » de l'appli.
+
+Le serveur calcule le stock avec le même fichier que l'appli (`src/lib/stock.js`, copié dans `functions/`
+au déploiement). Chaque appareil ne peut lire que son propre stock ([firestore.rules](firestore.rules)).
+Désactiver le rappel efface le stock du serveur. Tant que [src/firebase-config.js](src/firebase-config.js)
+est vide, la section « Rappel des courses » n'apparaît pas.
+
+Mise en place (une fois) :
+
+1. Créer un projet sur https://console.firebase.google.com et le passer au forfait **Blaze**
+   (obligatoire pour les fonctions programmées ; gratuit à ce volume, une alerte de budget est conseillée).
+2. **Authentication** → Méthode de connexion → activer **Anonyme** ; dans Paramètres → Domaines autorisés,
+   ajouter `stansmithleystan.github.io`.
+3. **Firestore Database** → Créer une base (région Europe, mode production).
+4. Paramètres du projet → Vos applications → ajouter une application **Web** ; copier sa configuration
+   dans `src/firebase-config.js`.
+5. Paramètres du projet → **Cloud Messaging** → Certificats Web Push → générer une paire de clés ;
+   copier la clé dans `vapidKey`.
+6. Déployer les fonctions et les règles :
+
+```bash
+npx firebase-tools login
+npx firebase-tools use --add          # choisir le projet
+npx firebase-tools deploy --only functions,firestore:rules
+```
 
 ## Mise en ligne
 

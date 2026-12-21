@@ -3,10 +3,13 @@ import Header from './components/Header.jsx';
 import ItemCard from './components/ItemCard.jsx';
 import QuickCalc from './components/QuickCalc.jsx';
 import Backup from './components/Backup.jsx';
+import Reminder from './components/Reminder.jsx';
+import ShoppingList from './components/ShoppingList.jsx';
+import { sync } from './lib/notify.js';
 import Loader from './components/Loader.jsx';
 import Cover from './components/Cover.jsx';
 import { AdjustDialog, ProductDialog } from './components/Dialogs.jsx';
-import { calc, iso, today } from './lib/stock.js';
+import { calc, iso, shoppingList, today } from './lib/stock.js';
 import { CATS, catOf } from './lib/categories.js';
 import { useStock } from './lib/useStock.js';
 
@@ -36,7 +39,8 @@ function useIntro() {
     Promise.all([fonts, new Promise((r) => setTimeout(r, LOADER_MIN_MS))]).then(() => {
       if (!alive) return;
       setLeaving(true);
-      setTimeout(() => { if (alive) { setPhase('cover'); setLeaving(false); } }, LEAVE_MS);
+      // Ouverture depuis la notification : directement la liste de courses, sans la couverture
+      setTimeout(() => { if (alive) { setPhase(location.hash === '#courses' ? 'app' : 'cover'); setLeaving(false); } }, LEAVE_MS);
     });
     return () => { alive = false; };
   }, []);
@@ -64,6 +68,15 @@ export default function App() {
 
   const [form, setForm] = useState(null); // { item } | null
   const [adj, setAdj] = useState(null); // { item, mode } | null
+  const shop = useMemo(() => shoppingList(state.items), [state.items, day]);
+  // Rappels activés : le serveur garde une copie à jour du stock pour la liste du matin
+  useEffect(() => { sync(state); }, [state]);
+  // Ouverture depuis la notification (…/#courses) : on passe la couverture et on montre la liste
+  useEffect(() => {
+    if (intro.phase === 'app' && location.hash === '#courses') {
+      requestAnimationFrame(() => document.getElementById('courses')?.scrollIntoView({ block: 'start' }));
+    }
+  }, [intro.phase]);
   const [filter, setFilter] = useState('all'); // id de catégorie ou 'all'
 
   // Produits rangés par catégorie, dans l'ordre de CATS ; les catégories vides sont masquées
@@ -92,6 +105,8 @@ export default function App() {
           </div>
         </div>
         <p className="meta">Tes données sont enregistrées dans ce navigateur, sur cet appareil.</p>
+
+        <ShoppingList list={shop} />
 
         {groups.length > 1 && (
           <nav className="catbar" aria-label="Filtrer par catégorie">
@@ -122,6 +137,7 @@ export default function App() {
         )}
 
         <QuickCalc />
+        <Reminder state={state} />
         <Backup state={state} actions={actions} />
       </main>
       </div>
