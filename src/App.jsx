@@ -34,9 +34,11 @@ export default function App() {
       <main className="wrap">
         <div className="listhead">
           <h2>Mes produits</h2>
-          <button type="button" className="btn primary add" onClick={() => setForm({ item: null })}>
-            + Ajouter un produit
-          </button>
+          <div className="addbar">
+            <button type="button" className="btn primary add" onClick={() => setForm({ item: null })}>
+              + Ajouter un produit
+            </button>
+          </div>
         </div>
         {state.sample && (
           <p className="meta">Exemple de départ : 1 kg de riz à 1,89 €, 200 g par jour. Modifie-le ou supprime-le.</p>

@@ -69,15 +69,19 @@ input, select {
 .sum b { color: #fff; font-size: 20px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ===== Liste ===== */
-main { padding: 20px 14px calc(96px + var(--safe-b)); }
+main.wrap { padding: 20px 14px calc(110px + var(--safe-b)); }
 .listhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 .listhead h2 { font-size: 24px; }
 main > .meta { margin-bottom: 8px; }
-/* Bouton d'ajout fixé en bas de l'écran, à portée de pouce */
-.add {
-  position: fixed; z-index: 10; left: 14px; right: 14px; bottom: calc(12px + var(--safe-b));
-  min-height: 56px; border-radius: 16px; font-size: 17px; box-shadow: 0 8px 24px #e5322d66;
+/* Barre du bas avec le bouton d'ajout, à portée de pouce : fond opaque, le contenu passe dessous */
+.addbar {
+  position: fixed; z-index: 10; left: 0; right: 0; bottom: 0;
+  padding: 10px 14px calc(10px + var(--safe-b));
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line); box-shadow: 0 -6px 20px #0000001a;
 }
+.add { width: 100%; max-width: 1000px; display: block; margin: 0 auto; min-height: 54px; border-radius: 14px; font-size: 17px; }
 .list { display: grid; gap: 14px; margin-top: 12px; }
 .empty { color: var(--soft); text-align: center; padding: 30px 0; }
 
@@ -172,7 +176,7 @@ dialog h2 { font-size: 23px; }
 /* ===== Écrans plus larges ===== */
 @media (min-width: 600px) {
   .wrap { padding: 0 16px; }
-  main { padding: 24px 16px 40px; }
+  main.wrap { padding: 24px 16px 40px; }
   .splash { height: clamp(230px, 34vw, 320px); }
   .title { margin-top: clamp(-110px, -9vw, -56px); padding: 18px 20px; }
   .title p { font-size: 16px; }
@@ -183,7 +187,8 @@ dialog h2 { font-size: 23px; }
   .sum { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 18px; }
   .sum div { background: none; padding: 0; max-width: none; }
   .sum b { font-size: 22px; }
-  .add { position: static; min-height: 44px; font-size: 16px; box-shadow: none; border-radius: 12px; }
+  .addbar { position: static; padding: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .add { width: auto; min-height: 44px; font-size: 16px; border-radius: 12px; }
   .item { padding: 16px; }
   .figs.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .figs.three > :last-child { grid-column: auto; }
