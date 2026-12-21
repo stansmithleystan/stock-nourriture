@@ -166,6 +166,21 @@ export function Food({ name, className, style }) {
   );
 }
 
+// Le même aliment en relief : plusieurs couches empilées en profondeur, les couches du fond
+// assombries pour faire la tranche. Il peut tourner sur lui-même en 3D.
+export function Food3D({ name, className = '', style, depth = 7 }) {
+  const layers = [];
+  for (let k = depth; k >= 1; k--) {
+    layers.push(<Food key={k} name={name} className="f3d-layer f3d-side" style={{ '--z': -k }} />);
+  }
+  return (
+    <span className={`f3d ${className}`} style={style} aria-hidden="true">
+      {layers}
+      <Food name={name} className="f3d-layer" />
+    </span>
+  );
+}
+
 export default function Splash() {
   return (
     <svg className="splash" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">

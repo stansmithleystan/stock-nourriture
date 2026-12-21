@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Food } from './Splash.jsx';
+import { Food3D } from './Splash.jsx';
 import { fmtDate } from '../lib/stock.js';
 
 // Aliments autour du titre.
@@ -20,16 +20,31 @@ const AROUND = [
 // Page de couverture affichée à l'ouverture, avant la liste.
 export default function Cover({ rows, onEnter, leaving }) {
   const btn = useRef(null);
+  const foods = useRef(null);
   useEffect(() => { btn.current?.focus({ preventScroll: true, focusVisible: false }); }, []);
+  // Relief : les aliments s'inclinent doucement en suivant la souris ou le doigt
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const move = (e) => {
+      const el = foods.current;
+      if (!el) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      el.style.setProperty('--px', `${(x * 16).toFixed(2)}deg`);
+      el.style.setProperty('--py', `${(-y * 12).toFixed(2)}deg`);
+    };
+    window.addEventListener('pointermove', move);
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
 
   const next = rows.filter((r) => r.c.outDate).sort((a, b) => a.c.outDate - b.c.outDate)[0];
   const out = rows.filter((r) => r.c.now <= 0).length;
 
   return (
     <section className={`cover${leaving ? ' leaving' : ''}`} aria-labelledby="coverTitle">
-      <div className="cover-foods" aria-hidden="true">
+      <div ref={foods} className="cover-foods" aria-hidden="true">
         {AROUND.map(([name, x, y, mx, my, size, rot], i) => (
-          <Food key={name} name={name} className="floater"
+          <Food3D key={name} name={name} className="floater"
             style={{ '--x': `${x}%`, '--y': `${y}%`, '--mx': `${mx}%`, '--my': `${my}%`, '--s': size, '--r': `${rot}deg`, '--i': i }} />
         ))}
       </div>
