@@ -40,6 +40,10 @@ export default function Reminder({ state }) {
       {sup !== 'ios-install' && sup !== 'unsupported' && (on ? (
         <>
           <p className="last ok">✅ Rappel activé sur cet appareil, chaque jour à {HOUR} h.</p>
+          <p className="meta">
+            Ton stock est gardé chez Google (Firebase) pour préparer la liste. « Désactiver » l'efface,
+            et il est effacé seul après 3 mois sans ouvrir l'appli.
+          </p>
           <div className="bbtns">
             <button type="button" className="btn sun" disabled={busy} onClick={run(async () => {
               const r = await sendTest(state);
@@ -53,10 +57,15 @@ export default function Reminder({ state }) {
         </>
       ) : (
         <>
-          <p className="meta">
-            En l'activant, ton stock est envoyé sur le serveur Firebase de l'appli, qui en a besoin pour
-            préparer la liste. Le désactiver l'efface.
-          </p>
+          <div className="note privacy">
+            <b>Ce qui est envoyé, et pourquoi</b>
+            <ul>
+              <li>Ton stock (produits, quantités, consommation) et une adresse de notification propre à cet appareil.</li>
+              <li>Aucun nom, e-mail ni compte : l'appareil est identifié par un numéro anonyme.</li>
+              <li>C'est stocké chez Google (Firebase), uniquement pour préparer la liste du matin.</li>
+              <li>« Désactiver » efface tout tout de suite. Sans ouverture de l'appli pendant 3 mois, tout est effacé automatiquement.</li>
+            </ul>
+          </div>
           <div className="bbtns">
             <button type="button" className="btn primary" disabled={busy || sup === 'denied'} onClick={run(async () => {
               await enable(state); setOn(true);

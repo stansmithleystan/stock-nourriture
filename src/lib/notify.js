@@ -46,12 +46,8 @@ async function swReg() {
   return reg;
 }
 
-// À appeler depuis un appui sur un bouton (obligatoire sur iPhone pour demander l'autorisation)
-export async function enable(state) {
-  const perm = await Notification.requestPermission();
-  if (perm !== 'granted') throw new Error(perm === 'denied'
-    ? 'Les notifications sont refusées. Autorise-les dans Réglages → Notifications → Mon stock.'
-    : 'Tu n\'as pas autorisé les notifications.');
+// Inscrit cet appareil (stock + adresse de notification) sur le serveur
+async function register(state) {
   const f = await load();
   if (!(await f.msg.isSupported())) throw new Error('Ce navigateur ne gère pas les notifications.');
   const token = await f.msg.getToken(f.msg.getMessaging(f.app), { vapidKey, serviceWorkerRegistration: await swReg() });
@@ -60,6 +56,15 @@ export async function enable(state) {
     ...payload(state), notify: true, hour: HOUR, tokens: f.fs.arrayUnion(token),
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
   }, { merge: true });
+}
+
+// À appeler depuis un appui sur un bouton (obligatoire sur iPhone pour demander l'autorisation)
+export async function enable(state) {
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error(perm === 'denied'
+    ? 'Les notifications sont refusées. Autorise-les dans Réglages → Notifications → Mon stock.'
+    : 'Tu n\'as pas autorisé les notifications.');
+  await register(state);
   setOn(true);
 }
 
@@ -75,12 +80,20 @@ export async function disable() {
 }
 
 // Envoie le stock à jour (le serveur en a besoin pour savoir quoi mettre dans la liste du matin)
+// Au premier envoi de la session, l'appareil se réinscrit complètement : si le serveur l'a effacé
+// après 3 mois sans ouverture (RGPD), le rappel repart sans rien demander.
 let timer = null;
+let registered = false;
 export function sync(state) {
   if (!isOn() || !firebaseReady) return;
   clearTimeout(timer);
   timer = setTimeout(async () => {
     try {
+      if (!registered && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        await register(state);
+        registered = true;
+        return;
+      }
       const f = await load();
       await f.fs.setDoc(userDoc(f), payload(state), { merge: true });
     } catch (e) { console.warn('Rappel des courses : envoi du stock impossible', e); }

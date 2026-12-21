@@ -56,6 +56,20 @@ export const rappelCourses = onSchedule({ schedule: '0 9 * * *', timeZone: 'Euro
   logger.info(`Rappel des courses : ${sent} notification(s) envoyée(s) pour ${snap.size} utilisateur(s).`);
 });
 
+// RGPD : un appareil qui n'a pas ouvert l'appli depuis 3 mois voit son stock effacé du serveur.
+// (L'appli met à jour updatedAt à chaque ouverture ; si elle revient plus tard, elle se réinscrit seule.)
+const INACTIF_JOURS = 90;
+export const purgeInactifs = onSchedule({ schedule: '0 4 * * *', timeZone: 'Europe/Paris' }, async () => {
+  const limite = Date.now() - INACTIF_JOURS * 24 * 3600 * 1000;
+  const snap = await db.collection('users').where('updatedAt', '<', limite).get();
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = db.batch();
+    snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
+  logger.info(`Nettoyage : ${snap.size} appareil(s) inactif(s) depuis ${INACTIF_JOURS} jours effacé(s).`);
+});
+
 // Bouton « M'envoyer un essai » de l'appli
 export const essaiRappel = onCall(async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Connexion requise.');
