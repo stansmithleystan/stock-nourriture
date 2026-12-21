@@ -28,6 +28,9 @@ export function show(v, b) {
   return nf(v, 1) + ' pièce' + (v > 1 ? 's' : '');
 }
 
+// Suivi « manual » : le stock ne baisse que par « J'ai consommé ».
+export const isManual = (it) => it.mode === 'manual';
+
 // Stock d'un produit aujourd'hui et dans n jours
 export function calc(it, n) {
   const t = today();
@@ -37,7 +40,8 @@ export function calc(it, n) {
   let used = 0; // jours passés : ce que tu as noté, sinon ta consommation habituelle
   for (let i = 0; i < el; i++) {
     const k = iso(addDays(start, i));
-    used += k in log ? log[k] : it.use;
+    // automatique : sans note, on compte la consommation habituelle ; manuel : seulement ce qui est noté
+    used += k in log ? log[k] : isManual(it) ? 0 : it.use;
   }
   const todayUsed = log[iso(t)] || 0;
   const raw = it.qty - used - todayUsed;

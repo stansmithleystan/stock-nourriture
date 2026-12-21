@@ -3,18 +3,18 @@ import { U, calc, iso, today } from './stock.js';
 
 const KEY = 'stock-nourriture-v1';
 
-const sample = () => ({
-  days: 30,
-  sample: true,
-  items: [{ id: 1, name: 'Riz', qty: 1000, base: 'g', use: 200, start: iso(today()), qu: 'kg', uu: 'g', up: 0.00189, spent: 1.89 }],
-});
+const empty = () => ({ days: 30, items: [] });
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.items)) return s;
-  } catch { /* données illisibles : on repart de l'exemple */ }
-  return sample();
+    if (s && Array.isArray(s.items)) {
+      // L'ancien produit d'exemple, jamais modifié, n'est plus gardé
+      if (s.sample) return { days: s.days || 30, items: [] };
+      return s;
+    }
+  } catch { /* données illisibles : on repart d'une liste vide */ }
+  return empty();
 }
 
 const prune = (it) => { for (const d in it.log) if (d < it.start) delete it.log[d]; };
@@ -43,7 +43,6 @@ export function useStock() {
     const edit = (id, fn) =>
       setState((s) => ({
         ...s,
-        sample: false,
         items: s.items.map((x) => {
           if (x.id !== id) return x;
           const it = { ...x, log: { ...(x.log || {}) } };
@@ -68,16 +67,23 @@ export function useStock() {
             qty: (+f.qty || 0) * U[f.qu].f,
             use: (+f.use || 0) * U[f.uu].f,
             start: f.start || iso(today()),
+            mode: f.mode === 'manual' ? 'manual' : 'auto',
             log: old && old.base === U[f.qu].b ? { ...(old.log || {}) } : {},
           };
           const price = Math.max(0, +f.price || 0);
           it.up = it.qty > 0 ? price / it.qty : 0;
           it.spent = old ? Math.max(0, (old.spent || 0) - (old.up || 0) * old.qty + price) : price;
+          // Changement de mode sans toucher à la quantité ni à la date : on garde le stock d'aujourd'hui
+          // (sinon passer en manuel « rendrait » tout ce qui a été décompté automatiquement).
+          if (old && (old.mode || 'auto') !== it.mode && Math.abs(it.qty - old.qty) <= U[f.qu].f * 0.001 + 1e-9 && it.start === old.start) {
+            const c = calc(old, 0);
+            it.qty = c.dayStart;
+            it.start = iso(today());
+          }
           prune(it);
           return {
             ...s,
-            sample: false,
-            items: old ? s.items.map((x) => (x.id === old.id ? it : x)) : [...s.items, it],
+                items: old ? s.items.map((x) => (x.id === old.id ? it : x)) : [...s.items, it],
           };
         });
       },
@@ -94,6 +100,7 @@ export function useStock() {
 
       setUse: (id, v, u) => edit(id, (it) => { freeze(it); it.uu = u; it.use = v * U[u].f; }),
       setUseUnit: (id, u) => edit(id, (it) => { it.uu = u; }),
+      setMode: (id, mode) => edit(id, (it) => { freeze(it); it.mode = mode; }),
 
       adjust: (id, mode, v, price) =>
         edit(id, (it) => {
@@ -108,7 +115,7 @@ export function useStock() {
           prune(it);
         }),
 
-      remove: (id) => setState((s) => ({ ...s, sample: false, items: s.items.filter((x) => x.id !== id) })),
+      remove: (id) => setState((s) => ({ ...s, items: s.items.filter((x) => x.id !== id) })),
     };
   }, []);
 

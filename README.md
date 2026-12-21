@@ -10,6 +10,11 @@ combien de jours ça va durer et quand il faudra racheter.
 
 - **Une carte simple par produit** : le nom, ce qu'il reste, le nombre de jours avant d'en manquer
   (vert si ça tient, jaune si ça s'épuise avant la période choisie, rouge si c'est fini) et une barre de stock.
+- **Suivi automatique ou manuel, au choix pour chaque produit** :
+  - *automatique* : chaque jour, le stock baisse tout seul de la consommation habituelle (sauf si on note autre chose ce jour-là) ;
+  - *manuel* (badge « manuel » sur la carte) : le stock ne baisse que quand on note « J'ai consommé » ;
+    la consommation habituelle, facultative, sert seulement à estimer la durée.
+  Changer de mode garde le stock du jour tel quel.
 - **« J'ai consommé » en deux appuis** : on choisit l'unité (g, kg, ml, L ou pièces), une petite fenêtre s'ouvre
   avec une barre à glisser, des boutons − / + et des raccourcis (½ portion, ma portion, × 2).
   Elle affiche ce qu'il restera et prévient si la quantité dépasse le stock.

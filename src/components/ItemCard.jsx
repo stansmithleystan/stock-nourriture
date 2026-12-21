@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
-import { U, eur, fmtDate, inUnit, parse, show, unitsFor } from '../lib/stock.js';
+import { U, eur, fmtDate, inUnit, isManual, parse, show, unitsFor } from '../lib/stock.js';
 import { EatDialog } from './Dialogs.jsx';
+import ModeSwitch, { MODE_HELP } from './ModeSwitch.jsx';
 
 function UnitSelect({ base, value, onChange, label = 'Unité' }) {
   return (
@@ -12,6 +13,7 @@ function UnitSelect({ base, value, onChange, label = 'Unité' }) {
 
 export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
   const b = it.base;
+  const manual = isManual(it);
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [eatUnit, setEatUnit] = useState(null); // unité choisie → ouvre la petite fenêtre
@@ -29,7 +31,9 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
   const status = c.now <= 0 ? 'out' : c.daysLeft < n ? 'low' : 'ok';
   const daysTxt = c.now <= 0
     ? ['0', 'épuisé']
-    : c.daysLeft === Infinity ? ['∞', 'pas de conso'] : [Math.floor(c.daysLeft), Math.floor(c.daysLeft) > 1 ? 'jours' : 'jour'];
+    : c.daysLeft === Infinity
+      ? (manual ? ['?', "pas d'estimation"] : ['∞', 'pas de conso'])
+      : [Math.floor(c.daysLeft), (Math.floor(c.daysLeft) > 1 ? 'jours' : 'jour') + (manual ? ' (estim.)' : '')];
   const ration = c.now / n;
 
   const commitUse = () => {
@@ -42,7 +46,9 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
     <article className={`item${open ? ' open' : ''}`}>
       {/* Partie simple : toujours visible, appuyer pour voir le détail */}
       <button type="button" className="head" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
-        <span className="name"><strong>{it.name}</strong><span className="chev" aria-hidden="true">▾</span></span>
+        <span className="name">
+          <span className="nm"><strong>{it.name}</strong>{manual && <span className="mode-badge">manuel</span>}</span>
+          <span className="chev" aria-hidden="true">▾</span></span>
         <span className="kpis">
           <span><b>{show(c.now, b)}</b>reste</span>
           <span className={`days ${status}`}><b>{daysTxt[0]}</b>{daysTxt[1]}</span>
@@ -71,7 +77,8 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
       {/* Détail : prix, ration, réglages */}
       <div id={panelId} className="detail" hidden={!open}>
         <p className="meta">
-          {show(it.qty, b)} au {fmtDate(parse(it.start))} · {show(it.use, b)} par jour
+          {show(it.qty, b)} au {fmtDate(parse(it.start))} · {show(it.use, b)} par jour{manual ? ' (estimation)' : ''}
+          {' · '}suivi {manual ? 'manuel' : 'automatique'}
         </p>
 
         <div className="figs three">
@@ -98,8 +105,9 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
 
         {c.missing > 0 && (
           <div className="note">
-            Pour tenir {n} jours, il te manque <b>{show(c.missing, b)}</b> (besoin total : {show(it.use * (c.el + n), b)} depuis
-            l'achat).
+            Pour tenir {n} jours, il te manque <b>{show(c.missing, b)}</b> {manual
+              ? `(besoin estimé : ${show(it.use * n, b)} pour ${n} jours).`
+              : `(besoin total : ${show(it.use * (c.el + n), b)} depuis l'achat).`}
           </div>
         )}
 
@@ -117,7 +125,13 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
         )}
 
         <div className="cur">
-          <label htmlFor={`u${it.id}`}>Ma consommation actuelle (par jour)</label>
+          <span className="flabel" id={`m${it.id}`}>Suivi du stock</span>
+          <ModeSwitch id={`m${it.id}`} value={it.mode} onChange={(m) => actions.setMode(it.id, m)} />
+          <span className="hint">{MODE_HELP[manual ? 'manual' : 'auto']}</span>
+        </div>
+
+        <div className="cur">
+          <label htmlFor={`u${it.id}`}>{manual ? 'Ma consommation estimée (par jour)' : 'Ma consommation actuelle (par jour)'}</label>
           <div className="two">
             <input id={`u${it.id}`} type="number" step="any" min="0" inputMode="decimal" value={useV}
               onChange={(e) => setUseV(e.target.value)} onBlur={commitUse}

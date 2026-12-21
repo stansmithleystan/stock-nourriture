@@ -235,3 +235,11 @@ dialog h2 { font-size: 23px; }
 .chips button { min-height: 52px; display: grid; place-content: center; line-height: 1.2; background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-size: 14px; }
 .chips button small { color: var(--soft); font-weight: 400; font-size: 12px; }
 .chips button.on { border: 2px solid var(--red); }
+
+/* Mode de suivi */
+.nm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mode-badge {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+  padding: 3px 8px; border-radius: 99px; border: 1.5px solid var(--soft); color: var(--soft);
+}
+.flabel { font-weight: 600; font-size: 14px; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ModeSwitch, { MODE_HELP } from './ModeSwitch.jsx';
 import { STEP, U, baseUnit, calc, fmtIn, inUnit, iso, show, snap, today, unitsFor } from '../lib/stock.js';
 
 // Feuille modale : en bas de l'écran sur mobile, centrée sur grand écran.
@@ -33,11 +34,11 @@ export function ProductDialog({ item, onClose, onSave }) {
   const [f, setF] = useState(() =>
     item
       ? {
-          name: item.name, qu: item.qu, uu: item.uu, start: item.start,
+          name: item.name, qu: item.qu, uu: item.uu, start: item.start, mode: item.mode || 'auto',
           qty: String(inUnit(item.qty, item.qu)), use: String(inUnit(item.use, item.uu)),
           price: item.up ? String(+(item.up * item.qty).toFixed(2)) : '',
         }
-      : { name: '', qty: '', qu: 'kg', use: '', uu: 'g', price: '', start: iso(today()) },
+      : { name: '', qty: '', qu: 'kg', use: '', uu: 'g', price: '', start: iso(today()), mode: 'auto' },
   );
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
   const setQu = (e) => {
@@ -63,9 +64,15 @@ export function ProductDialog({ item, onClose, onSave }) {
         </div>
       </div>
       <div className="f">
-        <label htmlFor="fUse">J'en utilise chaque jour</label>
+        <span className="flabel" id="fModeL">Suivi du stock</span>
+        <ModeSwitch id="fModeL" value={f.mode} onChange={(mode) => setF((p) => ({ ...p, mode }))} />
+        <span className="hint">{MODE_HELP[f.mode]}</span>
+      </div>
+      <div className="f">
+        <label htmlFor="fUse">{f.mode === 'manual' ? "J'en utilise environ par jour" : "J'en utilise chaque jour"}</label>
         <div className="two">
-          <input id="fUse" type="number" step="any" min="0" required inputMode="decimal" value={f.use} onChange={set('use')} />
+          <input id="fUse" type="number" step="any" min="0" required={f.mode !== 'manual'} inputMode="decimal"
+            placeholder={f.mode === 'manual' ? 'facultatif' : ''} value={f.use} onChange={set('use')} />
           <select aria-label="Unité de la consommation" value={f.uu} onChange={set('uu')}>
             {unitsFor(U[f.qu].b).map((k) => <option key={k}>{k}</option>)}
           </select>
