@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1b1b22"/>
+  <!-- taches -->
+  <path d="M120 150Q90 110 130 100Q160 60 190 100Q240 80 230 130Q270 160 220 180Q200 220 160 190Q100 200 120 150Z" fill="#e5322d"/>
+  <path d="M330 110Q350 60 390 90Q440 80 420 130Q450 170 400 175Q370 210 345 170Q300 160 330 110Z" fill="#2aa8e0"/>
+  <path d="M90 360Q60 320 100 300Q120 260 160 290Q200 290 185 330Q200 380 150 385Q110 410 90 360Z" fill="#7cc242"/>
+  <path d="M360 340Q350 290 400 300Q450 290 440 340Q460 390 410 395Q360 410 360 340Z" fill="#f08a1c"/>
+  <circle cx="250" cy="70" r="14" fill="#f7c51e"/><circle cx="460" cy="230" r="12" fill="#8e1f6b"/>
+  <circle cx="60" cy="240" r="10" fill="#f7c51e"/><circle cx="300" cy="450" r="13" fill="#2aa8e0"/>
+  <circle cx="200" cy="455" r="8" fill="#e5322d"/><circle cx="470" cy="120" r="7" fill="#7cc242"/>
+  <!-- bocal -->
+  <g stroke="#1b1b22" stroke-width="12" stroke-linejoin="round">
+    <rect x="186" y="128" width="140" height="46" rx="12" fill="#f08a1c"/>
+    <path d="M176 186h160q20 0 20 20v178q0 38-38 38H194q-38 0-38-38V206q0-20 20-20Z" fill="#fff7dc"/>
+  </g>
+  <path d="M162 292h188v92q0 32-32 32H194q-32 0-32-32Z" fill="#f7c51e"/>
+  <rect x="200" y="220" width="112" height="44" rx="10" fill="#8e1f6b"/>
+  <rect x="300" y="300" width="14" height="80" rx="7" fill="#fff" opacity=".45"/>
+</svg>
