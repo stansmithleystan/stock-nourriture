@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { U, calc, iso, today } from './stock.js';
+import { CAT, guessCat } from './categories.js';
 
 const KEY = 'stock-nourriture-v1';
 
@@ -68,6 +69,7 @@ export function useStock() {
             use: (+f.use || 0) * U[f.uu].f,
             start: f.start || iso(today()),
             mode: f.mode === 'manual' ? 'manual' : 'auto',
+            cat: CAT[f.cat] ? f.cat : guessCat(f.name),
             log: old && old.base === U[f.qu].b ? { ...(old.log || {}) } : {},
           };
           const price = Math.max(0, +f.price || 0);
@@ -83,7 +85,7 @@ export function useStock() {
           prune(it);
           return {
             ...s,
-                items: old ? s.items.map((x) => (x.id === old.id ? it : x)) : [...s.items, it],
+        items: old ? s.items.map((x) => (x.id === old.id ? it : x)) : [...s.items, it],
           };
         });
       },

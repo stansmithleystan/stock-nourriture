@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ModeSwitch, { MODE_HELP } from './ModeSwitch.jsx';
+import { CATS, catOf, guessCat } from '../lib/categories.js';
 import { STEP, U, baseUnit, calc, fmtIn, inUnit, iso, show, snap, today, unitsFor } from '../lib/stock.js';
 
 // Feuille modale : en bas de l'écran sur mobile, centrée sur grand écran.
@@ -34,13 +35,19 @@ export function ProductDialog({ item, onClose, onSave }) {
   const [f, setF] = useState(() =>
     item
       ? {
-          name: item.name, qu: item.qu, uu: item.uu, start: item.start, mode: item.mode || 'auto',
+          name: item.name, cat: catOf(item), qu: item.qu, uu: item.uu, start: item.start, mode: item.mode || 'auto',
           qty: String(inUnit(item.qty, item.qu)), use: String(inUnit(item.use, item.uu)),
           price: item.up ? String(+(item.up * item.qty).toFixed(2)) : '',
         }
-      : { name: '', qty: '', qu: 'kg', use: '', uu: 'g', price: '', start: iso(today()), mode: 'auto' },
+      : { name: '', cat: 'autre', qty: '', qu: 'kg', use: '', uu: 'g', price: '', start: iso(today()), mode: 'auto' },
   );
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
+  // Tant que la catégorie n'a pas été choisie à la main, on la devine d'après le nom
+  const [catTouched, setCatTouched] = useState(!!item);
+  const setName = (e) => {
+    const name = e.target.value;
+    setF((p) => ({ ...p, name, cat: catTouched ? p.cat : guessCat(name) }));
+  };
   const setQu = (e) => {
     const qu = e.target.value;
     setF((p) => ({ ...p, qu, uu: U[p.uu].b === U[qu].b ? p.uu : baseUnit(U[qu].b) }));
@@ -51,8 +58,15 @@ export function ProductDialog({ item, onClose, onSave }) {
       onSubmit={() => onSave({ ...f, qty: num(f.qty), use: num(f.use), price: num(f.price) })}>
       <div className="f">
         <label htmlFor="fName">Produit</label>
-        <input id="fName" required placeholder="ex. Riz, pâtes, lait…" value={f.name} onChange={set('name')}
+        <input id="fName" required placeholder="ex. Riz, pâtes, lait…" value={f.name} onChange={setName}
           autoFocus={!item} enterKeyHint="next" />
+      </div>
+      <div className="f">
+        <label htmlFor="fCat">Catégorie</label>
+        <select id="fCat" value={f.cat} onChange={(e) => { setCatTouched(true); set('cat')(e); }}>
+          {CATS.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
+        </select>
+        {!catTouched && f.name.trim() && <span className="hint">Proposée d'après le nom, tu peux la changer.</span>}
       </div>
       <div className="f">
         <label htmlFor="fQty">Quantité achetée</label>

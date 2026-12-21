@@ -5,7 +5,7 @@ import { addDays, eur, fmtDate, today } from '../lib/stock.js';
 const PRESETS = [7, 14, 30, 60, 90];
 const plural = (n, w) => `${w}${n > 1 ? 's' : ''}`;
 
-export default function Header({ days, setDays, rows }) {
+export default function Header({ days, setDays, rows, onHome }) {
   const [draft, setDraft] = useState(String(days));
   useEffect(() => setDraft(String(days)), [days]);
 
@@ -28,6 +28,13 @@ export default function Header({ days, setDays, rows }) {
   return (
     <header className="hero">
       <Splash />
+      <button type="button" className="home-btn" onClick={onHome}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11 12 3l9 8M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" strokeWidth="2.2"
+            strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Accueil
+      </button>
       <div className="wrap">
         <div className="title">
           <h1>Mon stock de nourriture</h1>

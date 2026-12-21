@@ -10,9 +10,12 @@ combien de jours ça va durer et quand il faudra racheter.
 
 - **Un écran de chargement** où les aliments de l'en-tête dansent, puis **une page de couverture** :
   titre, aliments qui flottent, petit résumé (produits suivis, premier à racheter, produits épuisés)
-  et un bouton « Ouvrir mon stock ».
+  et un bouton « Ouvrir mon stock ». Le bouton « Accueil », en haut de l'appli, y ramène.
 - **Une carte simple par produit** : le nom, ce qu'il reste, le nombre de jours avant d'en manquer
   (vert si ça tient, jaune si ça s'épuise avant la période choisie, rouge si c'est fini) et une barre de stock.
+- **Les produits rangés par catégorie** : viande, poisson, féculents (riz, pâtes, pommes de terre…),
+  farines et protéines, légumes, fruits, produits laitiers et œufs, boissons, épicerie, autre.
+  La catégorie est proposée d'après le nom et se change à la main ; des pastilles en haut de la liste filtrent par rayon.
 - **Suivi automatique ou manuel, au choix pour chaque produit** :
   - *automatique* : chaque jour, le stock baisse tout seul de la consommation habituelle (sauf si on note autre chose ce jour-là) ;
   - *manuel* (badge « manuel » sur la carte) : le stock ne baisse que quand on note « J'ai consommé » ;

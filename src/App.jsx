@@ -6,6 +6,7 @@ import Loader from './components/Loader.jsx';
 import Cover from './components/Cover.jsx';
 import { AdjustDialog, ProductDialog } from './components/Dialogs.jsx';
 import { calc, iso, today } from './lib/stock.js';
+import { CATS, catOf } from './lib/categories.js';
 import { useStock } from './lib/useStock.js';
 
 // Recalcule quand la date change (appli laissée ouverte après minuit, retour sur l'onglet).
@@ -48,7 +49,9 @@ function useIntro() {
     setLeaving(true);
     setTimeout(() => { setPhase('app'); setLeaving(false); window.scrollTo(0, 0); }, LEAVE_MS);
   };
-  return { phase, leaving, enter };
+  // Retour à la couverture depuis l'appli (bouton « Accueil » de l'en-tête)
+  const home = () => { setLeaving(false); setPhase('cover'); };
+  return { phase, leaving, enter, home };
 }
 
 export default function App() {
@@ -60,6 +63,15 @@ export default function App() {
 
   const [form, setForm] = useState(null); // { item } | null
   const [adj, setAdj] = useState(null); // { item, mode } | null
+  const [filter, setFilter] = useState('all'); // id de catégorie ou 'all'
+
+  // Produits rangés par catégorie, dans l'ordre de CATS ; les catégories vides sont masquées
+  const groups = useMemo(() => {
+    const by = {};
+    for (const r of rows) (by[catOf(r.it)] ||= []).push(r);
+    return CATS.filter((c) => by[c.id]).map((c) => ({ ...c, rows: by[c.id] }));
+  }, [rows]);
+  const shown = groups.some((g) => g.id === filter) ? groups.filter((g) => g.id === filter) : groups;
 
   return (
     <>
@@ -67,7 +79,7 @@ export default function App() {
       {intro.phase === 'cover' && <Cover rows={rows} onEnter={intro.enter} leaving={intro.leaving} />}
 
       <div inert={intro.phase !== 'app'}>
-      <Header days={n} setDays={actions.setDays} rows={rows} />
+      <Header days={n} setDays={actions.setDays} rows={rows} onHome={intro.home} />
 
       <main className="wrap">
         <div className="listhead">
@@ -80,16 +92,33 @@ export default function App() {
         </div>
         <p className="meta">Tes données sont enregistrées dans ce navigateur, sur cet appareil.</p>
 
-        <div className="list">
-          {rows.length ? (
-            rows.map(({ it, c }) => (
-              <ItemCard key={it.id} it={it} c={c} n={n} actions={actions}
-                onEdit={(item) => setForm({ item })} onAdjust={(item, mode) => setAdj({ item, mode })} />
-            ))
-          ) : (
-            <p className="empty">Aucun produit. Appuie sur « Ajouter un produit » pour commencer.</p>
-          )}
-        </div>
+        {groups.length > 1 && (
+          <nav className="catbar" aria-label="Filtrer par catégorie">
+            <button type="button" aria-pressed={filter === 'all' || !groups.some((g) => g.id === filter)}
+              onClick={() => setFilter('all')}>Tout <small>{rows.length}</small></button>
+            {groups.map((g) => (
+              <button key={g.id} type="button" aria-pressed={filter === g.id} onClick={() => setFilter(g.id)}>
+                <span aria-hidden="true">{g.icon}</span> {g.label} <small>{g.rows.length}</small>
+              </button>
+            ))}
+          </nav>
+        )}
+
+        {rows.length ? (
+          shown.map((g) => (
+            <section key={g.id} className="cat" style={{ '--c': g.color }} aria-labelledby={`cat-${g.id}`}>
+              <h3 id={`cat-${g.id}`}><span aria-hidden="true">{g.icon}</span> {g.label} <small>{g.rows.length}</small></h3>
+              <div className="list">
+                {g.rows.map(({ it, c }) => (
+                  <ItemCard key={it.id} it={it} c={c} n={n} actions={actions}
+                    onEdit={(item) => setForm({ item })} onAdjust={(item, mode) => setAdj({ item, mode })} />
+                ))}
+              </div>
+            </section>
+          ))
+        ) : (
+          <p className="empty">Aucun produit. Appuie sur « Ajouter un produit » pour commencer.</p>
+        )}
 
         <QuickCalc />
       </main>
