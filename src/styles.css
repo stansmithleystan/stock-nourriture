@@ -232,6 +232,12 @@ dialog h2 { font-size: 23px; }
   .list { grid-template-columns: 1fr 1fr; align-items: start; }
 }
 
+/* Coût de ce qui a été consommé */
+.cost { color: var(--ink); font-weight: 700; }
+.figs .cost { display: block; font-size: 13px; margin-top: 2px; }
+.eatcost { font-size: 15px; margin-top: -4px; }
+.eatcost b { font-size: 18px; }
+
 /* Aperçu de ce qui va être retiré */
 .preview { font-size: 14px; color: var(--soft); }
 .preview.warn { color: var(--red); font-weight: 600; }

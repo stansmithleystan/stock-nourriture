@@ -59,7 +59,9 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
       <div className="tin">
         <span className="tinlabel" id={`tl${it.id}`}>
           J'ai consommé
-          {c.todayUsed > 0 && <span className="meta"> · déjà {show(c.todayUsed, b)} aujourd'hui</span>}
+          {c.todayUsed > 0 && (
+            <span className="meta"> · déjà {show(c.todayUsed, b)} aujourd'hui{it.up > 0 && <> (<b className="cost">{eur(it.up * c.todayUsed)}</b>)</>}</span>
+          )}
         </span>
         <div className="unitbtns" role="group" aria-labelledby={`tl${it.id}`}>
           {unitsFor(b).map((k) => (
@@ -86,6 +88,7 @@ export default function ItemCard({ it, c, n, actions, onAdjust, onEdit }) {
           <div><b>{c.outDate ? fmtDate(c.outDate) : c.now <= 0 ? 'déjà fini' : 'jamais'}</b>date d'épuisement</div>
           <div>
             <b>{show(c.todayUsed, b)}</b>consommé aujourd'hui
+            {it.up > 0 && <span className="cost">soit {eur(it.up * c.todayUsed)}</span>}
             {c.todayUsed > 0 && (
               <button type="button" className="link" onClick={() => actions.uneat(it.id)}>remettre à zéro</button>
             )}

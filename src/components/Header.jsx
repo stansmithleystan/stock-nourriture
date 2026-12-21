@@ -15,6 +15,7 @@ export default function Header({ days, setDays, rows, onHome }) {
 
   const stats = [
     [rows.length, plural(rows.length, 'produit')],
+    [sum((r) => (r.it.up || 0) * r.c.todayUsed), "consommé aujourd'hui"],
     [outs, `${plural(outs, 'épuisé')} dans ${days} j`],
     firstOut
       ? [firstOut.it.name, `à racheter en premier (${fmtDate(firstOut.c.outDate)})`]

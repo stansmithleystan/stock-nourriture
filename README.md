@@ -24,6 +24,9 @@ combien de jours ça va durer et quand il faudra racheter.
 - **« J'ai consommé » en deux appuis** : on choisit l'unité (g, kg, ml, L ou pièces), une petite fenêtre s'ouvre
   avec une barre à glisser, des boutons − / + et des raccourcis (½ portion, ma portion, × 2).
   Elle affiche ce qu'il restera et prévient si la quantité dépasse le stock.
+- **Le coût de ce qu'on a consommé dans la journée** (pour les produits dont le prix est connu) :
+  dans la fenêtre « J'ai consommé » avant de valider, sur la carte (« déjà 200 g aujourd'hui (2,40 €) »)
+  et en total pour tous les produits dans le résumé de l'en-tête (« consommé aujourd'hui »).
 - **Le détail en appuyant sur le produit** :
   - ce qu'il restera dans N jours et la date d'épuisement ;
   - la ration par jour pour tenir jusqu'au bout, applicable en un appui ;

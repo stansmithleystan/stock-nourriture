@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ModeSwitch, { MODE_HELP } from './ModeSwitch.jsx';
 import { CATS, catOf, guessCat } from '../lib/categories.js';
-import { STEP, U, baseUnit, calc, fmtIn, inUnit, iso, show, snap, today, unitsFor } from '../lib/stock.js';
+import { STEP, U, baseUnit, calc, eur, fmtIn, inUnit, iso, show, snap, today, unitsFor } from '../lib/stock.js';
 
 // Feuille modale : en bas de l'écran sur mobile, centrée sur grand écran.
 function Sheet({ title, hint, onClose, onSubmit, submitLabel = 'Enregistrer', children }) {
@@ -203,6 +203,12 @@ export function EatDialog({ item, unit, onClose, onSave }) {
             ? `Attention : c'est plus que ton stock (${show(c.now, item.base)}).`
             : `Il te restera ${show(c.now - amount, item.base)}.`}
       </p>
+      {amount > 0 && item.up > 0 && (
+        <p className="eatcost" aria-live="polite">
+          Coût : <b>{eur(item.up * amount)}</b>
+          {c.todayUsed > 0 && <> · total aujourd'hui : <b>{eur(item.up * (c.todayUsed + amount))}</b></>}
+        </p>
+      )}
     </Sheet>
   );
 }
