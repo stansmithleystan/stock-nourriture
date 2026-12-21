@@ -7,7 +7,7 @@ const C = {
 const LEAF = '#2f8f4e';
 const SHINE = { fill: '#fff', opacity: 0.35 };
 
-const FOODS = {
+export const FOODS = {
   tomato: () => (
     <>
       <circle r="42" fill={C.red} />
@@ -152,6 +152,19 @@ function build() {
 }
 
 const SHAPES = build();
+
+// Les mêmes aliments, dans l'ordre de l'en-tête, pour le chargement et la couverture.
+export const FOOD_ORDER = LAYOUT.map(([name]) => name);
+
+// Un aliment seul, dans son propre petit SVG.
+export function Food({ name, className, style }) {
+  const F = FOODS[name];
+  return (
+    <svg className={className} style={style} viewBox="-66 -66 132 132" aria-hidden="true">
+      <F />
+    </svg>
+  );
+}
 
 export default function Splash() {
   return (

@@ -8,6 +8,9 @@ combien de jours ça va durer et quand il faudra racheter.
 
 ## Ce qu'elle fait
 
+- **Un écran de chargement** où les aliments de l'en-tête dansent, puis **une page de couverture** :
+  titre, aliments qui flottent, petit résumé (produits suivis, premier à racheter, produits épuisés)
+  et un bouton « Ouvrir mon stock ».
 - **Une carte simple par produit** : le nom, ce qu'il reste, le nombre de jours avant d'en manquer
   (vert si ça tient, jaune si ça s'épuise avant la période choisie, rouge si c'est fini) et une barre de stock.
 - **Suivi automatique ou manuel, au choix pour chaque produit** :

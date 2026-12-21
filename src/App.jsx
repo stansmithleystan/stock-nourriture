@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
 import ItemCard from './components/ItemCard.jsx';
 import QuickCalc from './components/QuickCalc.jsx';
+import Loader from './components/Loader.jsx';
+import Cover from './components/Cover.jsx';
 import { AdjustDialog, ProductDialog } from './components/Dialogs.jsx';
 import { calc, iso, today } from './lib/stock.js';
 import { useStock } from './lib/useStock.js';
@@ -18,7 +20,39 @@ function useDay() {
   return day;
 }
 
+const LOADER_MIN_MS = 1500; // le temps de voir danser les aliments
+const LEAVE_MS = 420; // durée des animations de sortie (voir styles.css)
+
+// Ouverture : chargement → couverture → appli.
+function useIntro() {
+  const [phase, setPhase] = useState('loading');
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    Promise.all([fonts, new Promise((r) => setTimeout(r, LOADER_MIN_MS))]).then(() => {
+      if (!alive) return;
+      setLeaving(true);
+      setTimeout(() => { if (alive) { setPhase('cover'); setLeaving(false); } }, LEAVE_MS);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  // Pas de défilement de la page derrière le chargement et la couverture
+  useEffect(() => {
+    document.body.style.overflow = phase === 'app' ? '' : 'hidden';
+  }, [phase]);
+
+  const enter = () => {
+    setLeaving(true);
+    setTimeout(() => { setPhase('app'); setLeaving(false); window.scrollTo(0, 0); }, LEAVE_MS);
+  };
+  return { phase, leaving, enter };
+}
+
 export default function App() {
+  const intro = useIntro();
   const [state, actions] = useStock();
   const day = useDay();
   const n = state.days;
@@ -29,6 +63,10 @@ export default function App() {
 
   return (
     <>
+      {intro.phase === 'loading' && <Loader leaving={intro.leaving} />}
+      {intro.phase === 'cover' && <Cover rows={rows} onEnter={intro.enter} leaving={intro.leaving} />}
+
+      <div inert={intro.phase !== 'app'}>
       <Header days={n} setDays={actions.setDays} rows={rows} />
 
       <main className="wrap">
@@ -55,6 +93,7 @@ export default function App() {
 
         <QuickCalc />
       </main>
+      </div>
 
       {form && (
         <ProductDialog item={form.item} onClose={() => setForm(null)}
