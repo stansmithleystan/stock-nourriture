@@ -1,15 +1,53 @@
 # Mon stock de nourriture
 
-Petite appli (React + Vite, pensée pour le téléphone) pour suivre son stock alimentaire :
-ce qu'il reste aujourd'hui, dans X jours, la date où chaque produit sera épuisé, la ration
-par jour pour tenir, et les coûts.
+**👉 Utiliser l'appli : https://stansmithleystan.github.io/stock-nourriture/**
 
-Les données restent dans le navigateur (localStorage).
+Petite appli pour suivre son stock de nourriture, pensée d'abord pour le téléphone.
+On indique ce qu'on a acheté et ce qu'on en mange par jour : l'appli calcule ce qu'il reste,
+combien de jours ça va durer et quand il faudra racheter.
+
+## Ce qu'elle fait
+
+- **Une carte simple par produit** : le nom, ce qu'il reste, le nombre de jours avant d'en manquer
+  (vert si ça tient, jaune si ça s'épuise avant la période choisie, rouge si c'est fini) et une barre de stock.
+- **« J'ai consommé » en deux appuis** : on choisit l'unité (g, kg, ml, L ou pièces), une petite fenêtre s'ouvre
+  avec une barre à glisser, des boutons − / + et des raccourcis (½ portion, ma portion, × 2).
+  Elle affiche ce qu'il restera et prévient si la quantité dépasse le stock.
+- **Le détail en appuyant sur le produit** :
+  - ce qu'il restera dans N jours et la date d'épuisement ;
+  - la ration par jour pour tenir jusqu'au bout, applicable en un appui ;
+  - les prix : au kilo, par jour, sur la période, valeur restante, total dépensé, à prévoir pour racheter ;
+  - la consommation habituelle à modifier ;
+  - « J'en ai racheté », « Corriger le stock », « Modifier », « Supprimer ».
+- **Une période au choix** (de 1 à 999 jours, raccourcis 7 / 14 / 30 / 60 / 90 j) avec un résumé :
+  produits épuisés, premier à racheter, dépenses, coût par jour, courses à prévoir.
+- **Un calculateur** « Combien par jour pour que ça dure ? ».
+- **Installable sur le téléphone**, avec sa propre icône :
+  sur iPhone, Partager → « Sur l'écran d'accueil » ; sur Android, « Installer l'appli ».
+
+Les données restent dans le navigateur de chaque appareil (localStorage) : rien n'est envoyé sur internet,
+et chaque appareil a son propre stock.
+
+## Développement
+
+React + Vite.
 
 ```bash
 npm install
-npm run dev     # développement
-npm run build   # version en ligne dans dist/
+npm run dev     # serveur de développement (aussi accessible depuis le téléphone sur le même Wi-Fi)
+npm run build   # version de production dans dist/
 ```
 
-Chaque push sur `main` met le site en ligne sur GitHub Pages.
+| Fichier | Rôle |
+| --- | --- |
+| [src/lib/stock.js](src/lib/stock.js) | Unités, dates et calcul du stock |
+| [src/lib/useStock.js](src/lib/useStock.js) | Données, sauvegarde et actions |
+| [src/components/ItemCard.jsx](src/components/ItemCard.jsx) | Carte d'un produit |
+| [src/components/Dialogs.jsx](src/components/Dialogs.jsx) | Fenêtres : ajouter / modifier, racheter, « J'ai consommé » |
+| [src/components/Header.jsx](src/components/Header.jsx) | En-tête, période et résumé |
+| [src/styles.css](src/styles.css) | Styles (mobile d'abord) |
+
+## Mise en ligne
+
+Chaque push sur `main` reconstruit et publie le site sur GitHub Pages
+([.github/workflows/deploy.yml](.github/workflows/deploy.yml)).
