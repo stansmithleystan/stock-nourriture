@@ -40,9 +40,6 @@ export default function App() {
             </button>
           </div>
         </div>
-        {state.sample && (
-          <p className="meta">Exemple de départ : 1 kg de riz à 1,89 €, 200 g par jour. Modifie-le ou supprime-le.</p>
-        )}
         <p className="meta">Tes données sont enregistrées dans ce navigateur, sur cet appareil.</p>
 
         <div className="list">
