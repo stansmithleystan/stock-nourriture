@@ -30,6 +30,10 @@ combien de jours ça va durer et quand il faudra racheter.
   - les prix : au kilo, par jour, sur la période, valeur restante, total dépensé, à prévoir pour racheter ;
   - la consommation habituelle à modifier ;
   - « J'en ai racheté », « Corriger le stock », « Modifier », « Supprimer ».
+- **Une sauvegarde dans un fichier**, pour ne rien perdre si le téléphone casse :
+  « Enregistrer une copie » crée un fichier `mon-stock-AAAA-MM-JJ.json` (sur iPhone, la feuille de partage
+  permet de le ranger dans iCloud Drive ou de se l'envoyer par e-mail) ; « Restaurer une copie » le recharge
+  après confirmation. L'appli affiche la date de la dernière copie et la passe en rouge au bout de 14 jours.
 - **Une période au choix** (de 1 à 999 jours, raccourcis 7 / 14 / 30 / 60 / 90 j) avec un résumé :
   produits épuisés, premier à racheter, dépenses, coût par jour, courses à prévoir.
 - **Un calculateur** « Combien par jour pour que ça dure ? ».

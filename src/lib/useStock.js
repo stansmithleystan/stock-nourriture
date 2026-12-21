@@ -117,6 +117,10 @@ export function useStock() {
           prune(it);
         }),
 
+      // Sauvegarde : on note la date, et on remplace tout lors d'une restauration
+      markBackup: () => setState((s) => ({ ...s, lastBackup: new Date().toISOString() })),
+      restore: (data) => setState({ ...data }),
+
       remove: (id) => setState((s) => ({ ...s, items: s.items.filter((x) => x.id !== id) })),
     };
   }, []);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
 import ItemCard from './components/ItemCard.jsx';
 import QuickCalc from './components/QuickCalc.jsx';
+import Backup from './components/Backup.jsx';
 import Loader from './components/Loader.jsx';
 import Cover from './components/Cover.jsx';
 import { AdjustDialog, ProductDialog } from './components/Dialogs.jsx';
@@ -121,6 +122,7 @@ export default function App() {
         )}
 
         <QuickCalc />
+        <Backup state={state} actions={actions} />
       </main>
       </div>
 
