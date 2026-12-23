@@ -59,6 +59,39 @@ export function calc(it, n) {
   };
 }
 
+// ===== Historique de consommation =====
+// Le journal (log) ne couvre que les jours depuis « start ». Avant que start ne change (achat,
+// correction, réglage…), archive() recopie dans it.hist ce qui a été consommé chaque jour passé,
+// pour pouvoir retrouver plus tard ce qui a été utilisé un jour donné.
+const HIST_DAYS = 400;
+export function archive(it) {
+  const t = iso(today());
+  const log = it.log || {};
+  const hist = { ...(it.hist || {}) };
+  if (it.start) {
+    for (let d = parse(it.start); iso(d) < t; d = addDays(d, 1)) {
+      const k = iso(d);
+      hist[k] = k in log ? log[k] : isManual(it) ? 0 : it.use;
+    }
+  }
+  const oldest = iso(addDays(today(), -HIST_DAYS));
+  for (const k in hist) if (k < oldest || !hist[k]) delete hist[k];
+  it.hist = hist;
+}
+
+// Quantité utilisée un jour donné (clé AAAA-MM-JJ). est = estimée (consommation habituelle, rien de noté).
+export function usedOn(it, k) {
+  const t = iso(today());
+  if (k > t) return { v: 0, est: false };
+  if (it.start && k >= it.start) {
+    const log = it.log || {};
+    if (k in log) return { v: log[k], est: false };
+    if (k === t || isManual(it)) return { v: 0, est: false };
+    return { v: it.use, est: true };
+  }
+  return { v: (it.hist && it.hist[k]) || 0, est: false };
+}
+
 // Pas de la barre de réglage et affichage dans une unité imposée
 export const STEP = { g: 10, kg: 0.05, ml: 10, L: 0.05, 'pièce(s)': 1 };
 export const snap = (v, u) => +(Math.round(v / STEP[u]) * STEP[u]).toFixed(3);

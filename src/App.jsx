@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
 import ItemCard from './components/ItemCard.jsx';
 import QuickCalc from './components/QuickCalc.jsx';
 import Backup from './components/Backup.jsx';
 import Reminder from './components/Reminder.jsx';
 import ShoppingList from './components/ShoppingList.jsx';
+import DayUsage from './components/DayUsage.jsx';
 import { sync } from './lib/notify.js';
 import Loader from './components/Loader.jsx';
 import Cover from './components/Cover.jsx';
@@ -59,8 +60,28 @@ function useIntro() {
   return { phase, leaving, enter, home };
 }
 
+// Onglet affiché : la liste du stock, ou « Consommé le… » (adresse …#jour, le bouton retour du téléphone marche)
+function useView() {
+  const get = () => (location.hash === '#jour' ? 'day' : 'stock');
+  const [view, setView] = useState(get);
+  const pushed = useRef(false); // ouvert depuis l'appli : « retour » revient simplement en arrière
+  useEffect(() => {
+    const f = () => { const v = get(); if (v === 'stock') pushed.current = false; setView(v); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', f);
+    return () => window.removeEventListener('hashchange', f);
+  }, []);
+  const open = () => { pushed.current = true; location.hash = 'jour'; };
+  const close = () => {
+    if (pushed.current) { pushed.current = false; history.back(); return; }
+    history.replaceState(null, '', location.pathname + location.search);
+    setView('stock'); window.scrollTo(0, 0);
+  };
+  return { view, open, close };
+}
+
 export default function App() {
   const intro = useIntro();
+  const tab = useView();
   const [state, actions] = useStock();
   const day = useDay();
   const n = state.days;
@@ -93,7 +114,11 @@ export default function App() {
       {intro.phase === 'cover' && <Cover rows={rows} onEnter={intro.enter} leaving={intro.leaving} />}
 
       <div inert={intro.phase !== 'app'}>
-      <Header days={n} setDays={actions.setDays} rows={rows} onHome={intro.home} />
+      {tab.view === 'day' ? (
+        <DayUsage items={state.items} onBack={tab.close} onHome={intro.home} />
+      ) : (
+      <>
+      <Header days={n} setDays={actions.setDays} rows={rows} onHome={intro.home} onDay={tab.open} />
 
       <main className="wrap">
         <div className="listhead">
@@ -140,6 +165,8 @@ export default function App() {
         <Reminder state={state} />
         <Backup state={state} actions={actions} />
       </main>
+      </>
+      )}
       </div>
 
       {form && (

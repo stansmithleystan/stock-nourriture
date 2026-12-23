@@ -5,7 +5,7 @@ import { addDays, eur, fmtDate, today } from '../lib/stock.js';
 const PRESETS = [7, 14, 30, 60, 90];
 const plural = (n, w) => `${w}${n > 1 ? 's' : ''}`;
 
-export default function Header({ days, setDays, rows, onHome }) {
+export default function Header({ days, setDays, rows, onHome, onDay }) {
   const [draft, setDraft] = useState(String(days));
   useEffect(() => setDraft(String(days)), [days]);
 
@@ -35,6 +35,9 @@ export default function Header({ days, setDays, rows, onHome }) {
             strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Accueil
+      </button>
+      <button type="button" className="home-btn tab-btn" onClick={onDay}>
+        <span aria-hidden="true">🍽️</span> Consommé le…
       </button>
       <div className="wrap">
         <div className="title">

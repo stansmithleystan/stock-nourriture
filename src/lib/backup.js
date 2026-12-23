@@ -25,6 +25,7 @@ export function parseBackup(text) {
   const items = data.items.map((it, i) => ({
     ...it, id: it.id ?? Date.now() + i, base: U[it.qu].b, uu: U[it.uu] && U[it.uu].b === U[it.qu].b ? it.uu : it.qu,
     qty: +it.qty, use: +it.use, log: it.log && typeof it.log === 'object' ? it.log : {},
+    hist: it.hist && typeof it.hist === 'object' ? it.hist : {},
   }));
   const exportedAt = o.exportedAt || null;
   return { data: { days: Math.max(1, Math.min(999, Math.round(+data.days) || 30)), items, lastBackup: exportedAt || undefined }, exportedAt };

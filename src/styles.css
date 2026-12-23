@@ -179,6 +179,22 @@ main > .meta { margin-bottom: 8px; }
 .shop .lv { color: var(--lowink); font-weight: 600; white-space: nowrap; }
 .shop .lv small { color: var(--soft); font-weight: 400; }
 .shop li.out .lv { color: var(--red); }
+.daypage { padding-top: calc(14px + env(safe-area-inset-top, 0px)); min-height: 100vh; }
+.daybar { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.daybar .btn { width: auto; padding: 0 16px; }
+.dayuse { background: var(--card); border: 3px solid var(--green); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+.dayuse h1 { font-size: 24px; }
+.dayuse .dnav { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; }
+.dayuse .dnav .btn { min-height: 44px; padding: 0; }
+.dayuse input[type=date] { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.dayuse ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.dayuse li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.dayuse li:first-child { border-top: 0; }
+.dayuse .nm { font-weight: 600; }
+.dayuse .q { font-weight: 600; white-space: nowrap; }
+.dayuse .q small { color: var(--soft); font-weight: 400; }
+.dayuse .dtotal { border-top: 2px solid var(--line); padding-top: 8px; }
+.dayuse .empty { padding: 12px 0; }
 .bar.low i { background: var(--red); }
 .backup { background: var(--card); border: 3px solid var(--green); border-radius: 18px; padding: 14px; display: grid; gap: 10px; margin-top: 24px; }
 .backup h2 { font-size: 21px; }
@@ -391,5 +407,6 @@ dialog h2 { font-size: 23px; }
   box-shadow: 0 4px 14px #0003; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .home-btn svg { width: 20px; height: 20px; }
+.tab-btn { left: auto; right: 12px; }
 .reminder .privacy { background: color-mix(in srgb, var(--purple) 8%, transparent); }
 .reminder .privacy ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }

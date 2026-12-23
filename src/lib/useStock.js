@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { U, calc, iso, today } from './stock.js';
+import { U, archive, calc, iso, today } from './stock.js';
 import { CAT, guessCat } from './categories.js';
 
 const KEY = 'stock-nourriture-v1';
@@ -21,7 +21,7 @@ function load() {
 const prune = (it) => { for (const d in it.log) if (d < it.start) delete it.log[d]; };
 
 // Fige le stock du jour : la quantité de départ devient celle de ce matin.
-const freeze = (it) => { const c = calc(it, 0); it.qty = c.dayStart; it.start = iso(today()); prune(it); return c; };
+const freeze = (it) => { const c = calc(it, 0); archive(it); it.qty = c.dayStart; it.start = iso(today()); prune(it); return c; };
 
 export function useStock() {
   const [state, setState] = useState(load);
@@ -71,7 +71,10 @@ export function useStock() {
             mode: f.mode === 'manual' ? 'manual' : 'auto',
             cat: CAT[f.cat] ? f.cat : guessCat(f.name),
             log: old && old.base === U[f.qu].b ? { ...(old.log || {}) } : {},
+            hist: {},
           };
+          // Historique : on fige les jours passés de l'ancienne version (même unité de base seulement)
+          if (old && old.base === it.base) { const h = { ...old }; archive(h); it.hist = h.hist; }
           const price = Math.max(0, +f.price || 0);
           it.up = it.qty > 0 ? price / it.qty : 0;
           it.spent = old ? Math.max(0, (old.spent || 0) - (old.up || 0) * old.qty + price) : price;
@@ -115,6 +118,7 @@ export function useStock() {
             it.up = c.now + v > 0 ? ((it.up || 0) * c.now + paid) / (c.now + v) : it.up;
             it.spent = (it.spent || 0) + paid;
           }
+          archive(it);
           it.qty = (mode === 'restock' ? c.now + v : v) + c.todayUsed;
           if (mode === 'restock') it.full = c.now + v; // nouvel achat : c'est le nouveau 100 %
           else it.full = Math.max(it.full || 0, v); // correction : on garde la référence
